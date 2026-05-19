@@ -1,0 +1,151 @@
+<view class="container" wx:if="{{activity}}">
+
+  <view class="card hero">
+    <view class="flex-between">
+      <view class="flex-row">
+        <image class="game-icon" src="{{activity.gameIcon}}" mode="aspectFit" />
+        <view>
+          <view class="text-bold" style="font-size: 32rpx;">{{activity.title}}</view>
+          <view class="text-small text-muted mt-8">{{activity.timeFull}}</view>
+        </view>
+      </view>
+      <text class="badge badge-{{activity.status}}">{{activity.statusLabel}}</text>
+    </view>
+
+    <view class="countdown mt-24" wx:if="{{activity.status !== 'finished'}}">
+      <text class="text-muted text-small">{{activity.countdownLabel}}</text>
+      <text class="text-bold countdown-time">{{activity.countdownTime}}</text>
+    </view>
+  </view>
+
+  <!-- 参与者列表 -->
+  <view class="card">
+    <view class="flex-between mb-16">
+      <text class="text-bold">参与者 ({{activity.participants.length}}/{{activity.maxPlayers}})</text>
+      <text class="text-small text-muted" wx:if="{{activity.status === 'recruiting'}}">还有 {{activity.slotsLeft}} 个位</text>
+    </view>
+
+    <view wx:for="{{activity.participants}}" wx:key="openid" class="participant-row">
+      <image class="avatar" src="{{item.avatarUrl}}" />
+      <view class="flex-1 ml-16">
+        <view class="flex-between">
+          <text>{{item.nickname}}</text>
+          <text class="badge badge-{{item.verdictColor}}" wx:if="{{item.verdictLabel}}">{{item.verdictLabel}}</text>
+        </view>
+        <view class="text-small text-muted mt-8">{{item.statusLine}}</view>
+      </view>
+      <view class="participant-action"
+        wx:if="{{activity.status === 'disputing' && item.openid !== currentOpenid && !item.beingAccused && !activity.hasMyDispute}}"
+        catchtap="raiseDispute" data-openid="{{item.openid}}">
+        🚩 质疑
+      </view>
+    </view>
+  </view>
+
+  <!-- 招募阶段 -->
+  <block wx:if="{{activity.status === 'recruiting'}}">
+    <view class="card">
+      <view class="text-bold mb-16">🪑 招募中</view>
+      <view class="text-small text-muted">分享给朋友邀请他们加入</view>
+    </view>
+    <view class="actions">
+      <button class="btn btn-ghost" open-type="share">分享给朋友</button>
+      <button class="btn btn-primary" bindtap="joinActivity" wx:if="{{!isJoined}}">加入</button>
+      <button class="btn btn-danger" bindtap="leaveActivity" wx:elif="{{!activity.isOwner}}">退出</button>
+      <button class="btn btn-danger" bindtap="cancelActivity" wx:else>取消活动</button>
+    </view>
+  </block>
+
+  <!-- 锁席阶段下，发起人也允许取消（人还没集合） -->
+  <view class="actions" wx:if="{{activity.status === 'locked' && activity.isOwner}}">
+    <button class="btn btn-danger" bindtap="cancelActivity">取消活动</button>
+  </view>
+
+  <!-- 锁席阶段（开局前 10 分钟内） -->
+  <block wx:if="{{activity.status === 'locked'}}">
+    <view class="card">
+      <view class="text-bold mb-16">⏰ 即将开局，请表态</view>
+      <view class="rsvp-grid">
+        <view class="rsvp-btn {{myRsvp === 'coming' ? 'rsvp-coming' : ''}}" bindtap="setRsvp" data-status="coming">
+          ✅ 我马上上
+        </view>
+        <view class="rsvp-btn {{myRsvp === 'late' ? 'rsvp-late' : ''}}" bindtap="setRsvp" data-status="late">
+          ⏳ 可能晚一点
+        </view>
+        <view class="rsvp-btn {{myRsvp === 'pigeon' ? 'rsvp-pigeon' : ''}}" bindtap="setRsvp" data-status="pigeon">
+          🕊️ 我鸽了
+        </view>
+      </view>
+      <view class="text-small text-muted mt-16">提前说鸽不算鸽子。不要等到开局了才装死。</view>
+    </view>
+  </block>
+
+  <!-- 集合签到阶段 -->
+  <block wx:if="{{activity.status === 'gathering'}}">
+    <view class="card highlight">
+      <view class="text-bold mb-16">📍 集合中，{{activity.countdownTime}}</view>
+      <view class="text-small text-muted">所有人请确认已上线</view>
+      <button class="btn btn-primary mt-16" wx:if="{{!myCheckedIn}}" bindtap="checkIn">
+        我上了
+      </button>
+      <view class="checkin-done mt-16" wx:else>✅ 你已签到</view>
+    </view>
+  </block>
+
+  <!-- 异议阶段 -->
+  <block wx:if="{{activity.status === 'disputing'}}">
+    <view class="card highlight">
+      <view class="text-bold mb-16">🚩 判定期（{{activity.countdownTime}}）</view>
+      <view class="text-small text-muted">
+        点头像旁"质疑"发起；其他人附议过半即坐实。没人发起 → 自动结算。
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{activity.disputes.length > 0}}">
+      <view class="text-bold mb-16">📋 当前质疑</view>
+      <view wx:for="{{activity.disputes}}" wx:key="_id" class="dispute-item">
+        <view class="text-bold">{{item.raiserNickname}} 质疑：{{item.targetNames}}</view>
+        <view class="text-small text-muted mt-8">
+          附议 {{item.endorseCount}}/{{item.threshold}}
+          <text wx:if="{{item.status === 'confirmed'}}"> · 已坐实</text>
+          <text wx:elif="{{item.status === 'rejected'}}"> · 未通过</text>
+        </view>
+        <view class="vote-actions mt-16" wx:if="{{item.canEndorse}}">
+          <view class="btn btn-ghost" catchtap="endorseDispute" data-id="{{item._id}}">我也认为他鸽了</view>
+        </view>
+        <view class="vote-actions mt-16" wx:if="{{item.canWithdrawDispute}}">
+          <view class="btn btn-ghost" catchtap="withdrawDispute" data-id="{{item._id}}">撤回质疑</view>
+        </view>
+        <view class="vote-actions mt-16" wx:if="{{item.canWithdrawEndorse}}">
+          <view class="btn btn-ghost" catchtap="withdrawEndorse" data-id="{{item._id}}">撤回附议</view>
+        </view>
+        <view class="text-small text-muted mt-16" wx:if="{{item.myEndorsed && !item.canWithdrawEndorse && !item.canWithdrawDispute}}">你已附议</view>
+        <view class="text-small text-muted mt-16" wx:elif="{{item.isAccused && !item.canEndorse}}">你是被指控人，无法附议</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 结算 -->
+  <block wx:if="{{activity.status === 'finished'}}">
+    <view class="card">
+      <view class="text-bold mb-16">🎬 结算</view>
+      <view wx:if="{{activity.pigeons.length === 0}}" class="text-muted">本局无人放鸽子 👍</view>
+      <view wx:for="{{activity.pigeons}}" wx:key="openid" class="pigeon-result">
+        <image class="avatar" src="{{item.avatarUrl}}" />
+        <view class="flex-1 ml-16">
+          <view>{{item.nickname}}</view>
+          <text class="badge badge-pigeon">鸽</text>
+        </view>
+        <view class="btn btn-ghost share-btn" bindtap="generatePoster" data-openid="{{item.openid}}">
+          生成鸽王图
+        </view>
+      </view>
+    </view>
+  </block>
+
+</view>
+
+<view wx:else class="empty-state">
+  <view class="empty-state-icon">⏳</view>
+  <view>加载中...</view>
+</view>

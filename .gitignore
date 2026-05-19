@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Claude Code 本地配置
+.claude/settings.local.json
+
+# Playwright MCP 调试产物
+.playwright-mcp/
+
+# 小程序
+miniprogram_npm/
+project.private.config.json
+
+# 云函数依赖
+cloudfunctions/*/node_modules/
+node_modules/

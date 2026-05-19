@@ -1,0 +1,9 @@
+{
+  "name": "dispute-withdraw",
+  "version": "1.0.0",
+  "description": "发起人撤回自己发起的质疑",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

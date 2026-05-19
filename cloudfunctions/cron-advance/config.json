@@ -1,0 +1,9 @@
+{
+  "triggers": [
+    {
+      "name": "advance-tick",
+      "type": "timer",
+      "config": "0 * * * * * *"
+    }
+  ]
+}

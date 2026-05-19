@@ -1,0 +1,9 @@
+{
+  "name": "activity-leave",
+  "version": "1.0.0",
+  "description": "退出开局（仅招募阶段）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

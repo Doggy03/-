@@ -1,0 +1,61 @@
+<view class="container">
+  <view class="card">
+    <view class="field-label">选择游戏 / 场景</view>
+    <view class="game-grid">
+      <view wx:for="{{games}}" wx:key="key"
+        class="game-tile {{form.gameType === item.key ? 'game-tile-active' : ''}}"
+        bindtap="selectGame" data-key="{{item.key}}">
+        <image class="game-tile-icon" src="{{item.icon}}" mode="aspectFit" />
+        <view class="game-tile-label">{{item.label}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="field">
+      <view class="field-label">标题</view>
+      <input class="field-input" placeholder="例：今晚 8 点五黑"
+        value="{{form.title}}" bindinput="updateTitle" maxlength="20" />
+    </view>
+
+    <view class="divider"></view>
+
+    <view class="field">
+      <view class="field-label">开局时间</view>
+      <view class="flex-row gap-16">
+        <picker mode="date" value="{{form.dateStr}}" start="{{today}}" bindchange="onDateChange">
+          <view class="field-input">{{form.dateStr || '选择日期'}}</view>
+        </picker>
+        <picker mode="time" value="{{form.timeStr}}" bindchange="onTimeChange">
+          <view class="field-input">{{form.timeStr || '选择时间'}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="divider"></view>
+
+    <view class="field">
+      <view class="field-label">人数</view>
+      <view class="flex-row gap-16">
+        <view wx:for="{{playerOptions}}" wx:key="*this"
+          class="chip {{form.maxPlayers === item ? 'chip-active' : ''}}"
+          bindtap="selectPlayers" data-n="{{item}}">{{item}}人</view>
+      </view>
+    </view>
+
+  </view>
+
+  <view class="card hint">
+    <view class="text-bold mb-16">📌 创建后会自动锁席</view>
+    <view class="text-small text-muted">
+      · 你会成为第一个参与者{{'\n'}}
+      · 其他人通过分享链接加入{{'\n'}}
+      · 开局前 10 分钟自动开放表态{{'\n'}}
+      · 开局前 3 分钟到开局后 3 分钟为签到窗口
+    </view>
+  </view>
+
+  <view class="footer">
+    <button class="btn btn-primary" bindtap="submit" disabled="{{!canSubmit || submitting}}" loading="{{submitting}}">{{submitting ? '创建中…' : '创建开局'}}</button>
+  </view>
+</view>

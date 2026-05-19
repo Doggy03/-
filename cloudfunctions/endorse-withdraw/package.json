@@ -1,0 +1,9 @@
+{
+  "name": "endorse-withdraw",
+  "version": "1.0.0",
+  "description": "撤回自己的附议（发起人除外，发起人请用 dispute-withdraw）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

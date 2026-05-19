@@ -1,0 +1,38 @@
+<view class="container">
+  <view class="tab-bar">
+    <view class="tab-item {{currentTab === 'mine' ? 'tab-active' : ''}}" bindtap="switchTab" data-tab="mine">
+      待鸽中...
+    </view>
+    <view class="tab-item {{currentTab === 'history' ? 'tab-active' : ''}}" bindtap="switchTab" data-tab="history">
+      已结束
+    </view>
+  </view>
+
+  <view wx:if="{{activities.length === 0}}" class="empty-state">
+    <view class="empty-state-icon">🕊️</view>
+    <view>还没有开局</view>
+    <view class="text-small mt-8">点右下角 + 创建一个</view>
+  </view>
+
+  <view wx:for="{{activities}}" wx:key="_id" class="card" bindtap="openActivity" data-id="{{item._id}}">
+    <view class="flex-between">
+      <view class="flex-row">
+        <image class="game-icon" src="{{item.gameIcon}}" mode="aspectFit" />
+        <text class="text-bold">{{item.title}}</text>
+      </view>
+      <text class="badge badge-{{item.status}}">{{item.statusLabel}}</text>
+    </view>
+
+    <view class="text-muted text-small mt-16">
+      {{item.timeLabel}} · {{item.participantsCount}}/{{item.maxPlayers}} 人
+    </view>
+
+    <view class="avatar-stack mt-16">
+      <image wx:for="{{item.participants}}" wx:for-item="p" wx:key="openid"
+        class="avatar avatar-sm"
+        src="{{p.avatarUrl}}" />
+    </view>
+  </view>
+
+  <view class="fab" bindtap="goCreate">+</view>
+</view>

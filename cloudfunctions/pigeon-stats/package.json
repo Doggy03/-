@@ -1,0 +1,9 @@
+{
+  "name": "pigeon-stats",
+  "version": "1.0.0",
+  "description": "个人鸽账：本周/本月/本年谁鸽了我",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

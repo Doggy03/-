@@ -1,0 +1,9 @@
+{
+  "name": "activity-endorse",
+  "version": "1.0.0",
+  "description": "判定期附议（认可质疑）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

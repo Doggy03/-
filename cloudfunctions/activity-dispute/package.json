@@ -1,0 +1,9 @@
+{
+  "name": "activity-dispute",
+  "version": "1.0.0",
+  "description": "判定期发起质疑（可一次指控多人）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

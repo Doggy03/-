@@ -1,0 +1,9 @@
+{
+  "name": "activity-detail",
+  "version": "1.0.0",
+  "description": "开局详情；按时间推进状态机；disputing 到期执行结算",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

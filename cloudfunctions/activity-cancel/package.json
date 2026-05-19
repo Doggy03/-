@@ -1,0 +1,9 @@
+{
+  "name": "activity-cancel",
+  "version": "1.0.0",
+  "description": "发起人取消活动（仅 recruiting/locked 阶段）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

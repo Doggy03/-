@@ -1,0 +1,9 @@
+{
+  "name": "cron-advance",
+  "version": "1.0.0",
+  "description": "定时推进活动状态机 + 结算（每分钟一次，由 config.json 触发器配置）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

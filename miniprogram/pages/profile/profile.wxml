@@ -1,0 +1,100 @@
+<view class="container">
+
+  <view class="card profile-header">
+    <image class="avatar-lg" src="{{userInfo.avatarUrl || defaultAvatar}}" />
+    <view class="nickname-text">{{userInfo.nickname || '未同步资料'}}</view>
+    <view class="profile-tip">昵称和头像随你的微信账号，请保持一致，方便朋友在分享卡片里认出你</view>
+    <view class="sync-btn" bindtap="openSyncSheet">🔄 同步我的微信资料</view>
+  </view>
+
+  <view class="stat-row">
+    <view class="stat-card">
+      <view class="stat-num">{{stats.totalActivities}}</view>
+      <view class="stat-label">参与</view>
+    </view>
+    <view class="stat-card">
+      <view class="stat-num stat-pigeon">{{stats.pigeonCount}}</view>
+      <view class="stat-label">鸽次</view>
+    </view>
+    <view class="stat-card">
+      <view class="stat-num stat-attend">{{stats.attendRate}}%</view>
+      <view class="stat-label">到场率</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="flex-between mb-16">
+      <text class="text-bold">本{{periodLabel}}放我鸽子的人</text>
+      <view class="period-switch">
+        <text class="{{period === 'week' ? 'period-active' : ''}}" bindtap="switchPeriod" data-p="week">周</text>
+        <text class="{{period === 'month' ? 'period-active' : ''}}" bindtap="switchPeriod" data-p="month">月</text>
+        <text class="{{period === 'year' ? 'period-active' : ''}}" bindtap="switchPeriod" data-p="year">年</text>
+      </view>
+    </view>
+
+    <view wx:if="{{pigeonedByMe.length === 0}}" class="text-muted text-small">没有人鸽过你 ✨</view>
+
+    <view wx:for="{{pigeonedByMe}}" wx:key="openid" class="account-row">
+      <image class="avatar" src="{{item.avatarUrl}}" />
+      <view class="flex-1 ml-16">
+        <view>{{item.nickname}}</view>
+        <view class="text-small text-muted mt-8">放了你 {{item.count}} 次鸽子</view>
+      </view>
+      <text class="badge badge-pigeon">{{item.count}} 次</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="text-bold mb-16">本{{periodLabel}}我鸽过的人</view>
+    <view wx:if="{{iPigeoned.length === 0}}" class="text-muted text-small">本{{periodLabel}}你没鸽过别人 👍</view>
+    <view wx:for="{{iPigeoned}}" wx:key="openid" class="account-row">
+      <image class="avatar" src="{{item.avatarUrl}}" />
+      <view class="flex-1 ml-16">
+        <view>{{item.nickname}}</view>
+        <view class="text-small text-muted mt-8">鸽了 TA {{item.count}} 次</view>
+      </view>
+      <text class="badge badge-pigeon">{{item.count}} 次</text>
+    </view>
+  </view>
+
+  <view class="card menu">
+    <view class="menu-item" bindtap="openHistory">
+      <text>📜 我的开局历史</text>
+      <text class="text-muted">›</text>
+    </view>
+    <view class="menu-item" bindtap="openYearReport">
+      <text>🎊 年度盘点</text>
+      <text class="text-muted">›</text>
+    </view>
+    <view class="menu-item" bindtap="openSettings">
+      <text>⚙️ 设置</text>
+      <text class="text-muted">›</text>
+    </view>
+  </view>
+
+  <view wx:if="{{syncing}}" class="sync-mask" catchtap="closeSyncSheet">
+    <view class="sync-sheet" catchtap="">
+      <view class="sync-title">{{firstTime ? '完善资料' : '同步微信资料'}}</view>
+      <view class="sync-tip">
+        {{firstTime ? '为了让朋友能在分享卡片里认出你，请使用真实的微信头像和昵称' : '如果你的微信资料更新了，在这里同步一次'}}
+      </view>
+
+      <button class="sync-avatar-btn" open-type="chooseAvatar" bind:chooseavatar="onSyncAvatar">
+        <image class="sync-avatar-img" src="{{draft.avatarUrl || defaultAvatar}}" />
+        <view class="sync-avatar-hint">点击选择头像（推荐：使用当前微信头像）</view>
+      </button>
+
+      <input class="sync-nickname-input" type="nickname"
+        value="{{draft.nickname}}" bindchange="onSyncNickname"
+        placeholder="点击输入昵称（推荐：使用微信昵称）" />
+
+      <view class="sync-actions">
+        <view wx:if="{{!firstTime}}" class="sync-action sync-cancel" bindtap="closeSyncSheet">取消</view>
+        <view class="sync-action sync-confirm {{canConfirm ? '' : 'sync-disabled'}}" bindtap="confirmSync">
+          {{firstTime ? '完成' : '确认同步'}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+</view>
